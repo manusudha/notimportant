@@ -1,0 +1,39 @@
+name: JP Power alerts
+
+on:
+  schedule:
+    # GitHub cron is in UTC. 03:00–10:59 UTC = 08:30–16:29 IST, Mon–Fri: every 5 minutes
+    - cron: "*/5 3-10 * * 1-5"
+    # Rest of the day and weekends: every 30 minutes (news and filings only)
+    - cron: "*/30 * * * *"
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write # needed to save state.json (what was already sent)
+
+concurrency:
+  group: jp-power-alerts
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JP Power
+        run: node index.js
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+
+      - name: Save what was sent
+        run: |
+          git config user.name "jp-power-bot"
+          git config user.email "jp-power-bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "Update alert state" && git push)

@@ -1,0 +1,12 @@
+{
+  "name": "jp-power-alerts",
+  "version": "1.0.0",
+  "description": "Push alerts to your phone for JP Power price signals, news and filings",
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node index.js",
+    "test-push": "TEST_PUSH=1 node index.js"
+  }
+}
