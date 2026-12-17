@@ -252,13 +252,13 @@ async function main() {
   const state = await loadState();
   const now = istParts();
 
-  if (process.env.TEST_PUSH === "1") {
+  if (process.env.TEST_PUSH === "1" || process.argv.includes("--test")) {
     await notify({ title: "JP Power alerts: test", message: "If you hear your ringtone, setup works.", priority: 5, tags: ["bell"] });
     return;
   }
 
   const checks = [checkNews(), checkBseFilings(now)];
-  if (isMarketOpen(now) || process.env.FORCE_PRICE === "1") checks.push(checkPrice());
+  if (isMarketOpen(now) || process.env.FORCE_PRICE === "1" || process.argv.includes("--force-price")) checks.push(checkPrice());
 
   // allSettled: one source failing (e.g. BSE blocking) doesn't stop the others
   const results = await Promise.allSettled(checks);
